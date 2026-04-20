@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AJAX User Validation</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .form-container { border: 1px solid #ccc; padding: 20px; width: 300px; }
+        .form-group { margin-bottom: 15px; }
+        input[type="text"] { padding: 8px; width: 90%; box-sizing: border-box; }
+        button { padding: 8px 15px; cursor: pointer; }
+        /* Styling for the validation message */
+        #validationMessage { margin-top: 15px; font-weight: bold; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+    <h2>User Registration Validation</h2>
+    
+    <div class="form-container">
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="username">Choose a Username:</label><br>
+                <input type="text" id="username" name="username" required>
+            </div>
+            
+            <button type="submit">Check Validation</button>
+            
+            <div id="validationMessage"></div>
+        </form>
+    </div>
+
+    <script>
+        // Listen for the form submission
+        document.getElementById('registrationForm').addEventListener('submit', function(event) {
+            // Prevent the form from submitting and refreshing the page
+            event.preventDefault();
+
+            var usernameInput = document.getElementById('username').value.trim();
+            var messageDiv = document.getElementById('validationMessage');
+            
+            // Show a loading message while AJAX runs
+            messageDiv.innerHTML = "Checking...";
+            messageDiv.className = ""; 
+
+            // Create the AJAX request
+            var xhr = new XMLHttpRequest();
+            
+            // Fetching a list of dummy users from a public API
+            xhr.open('GET', 'https://jsonplaceholder.typicode.com/users', true);
+
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    var users = JSON.parse(xhr.responseText);
+                    var isTaken = false;
+
+                    // Loop through the API response to see if the username matches
+                    for (var i = 0; i < users.length; i++) {
+                        // Using toLowerCase() for case-insensitive comparison
+                        if (users[i].username.toLowerCase() === usernameInput.toLowerCase()) {
+                            isTaken = true;
+                            break;
+                        }
+                    }
+
+                    // Display the validation result below the button
+                    if (isTaken) {
+                        messageDiv.innerHTML = "❌ Username '" + usernameInput + "' is already taken.";
+                        messageDiv.className = "error";
+                    } else {
+                        messageDiv.innerHTML = "✅ Username '" + usernameInput + "' is available!";
+                        messageDiv.className = "success";
+                    }
+                } else {
+                    messageDiv.innerHTML = "Error connecting to server.";
+                    messageDiv.className = "error";
+                }
+            };
+
+            xhr.onerror = function() {
+                messageDiv.innerHTML = "Network error occurred.";
+                messageDiv.className = "error";
+            };
+
+            // Send the AJAX request
+            xhr.send();
+        });
+    </script>
+</body>
+</html>

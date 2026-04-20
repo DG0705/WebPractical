@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Basic AJAX Example</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        #output { margin-top: 20px; padding: 15px; border: 1px solid #ccc; background-color: #f9f9f9; display: none; }
+        button { padding: 8px 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h2>Basic AJAX Request</h2>
+    <p>Click the button to fetch data from a server without reloading the page.</p>
+    
+    <button onclick="fetchData()">Get Data</button>
+
+    <div id="output"></div>
+
+    <script>
+        function fetchData() {
+            // 1. Create a new XMLHttpRequest object
+            var xhr = new XMLHttpRequest();
+
+            // 2. Configure it: GET-request for the URL
+            // We are using a dummy API for testing purposes
+            xhr.open('GET', 'https://jsonplaceholder.typicode.com/posts/1', true);
+
+            // 3. Set up a function that is called when the request finishes
+            xhr.onload = function() {
+                var outputDiv = document.getElementById('output');
+                
+                if (xhr.status === 200) {
+                    // Parse the JSON response
+                    var response = JSON.parse(xhr.responseText);
+                    
+                    // Display the result
+                    outputDiv.style.display = 'block';
+                    outputDiv.innerHTML = "<strong>Title:</strong> " + response.title + 
+                                          "<br><br><strong>Body:</strong> " + response.body;
+                } else {
+                    outputDiv.style.display = 'block';
+                    outputDiv.innerHTML = "Error fetching data. Status: " + xhr.status;
+                }
+            };
+
+            // 4. Send the request over the network
+            xhr.send();
+        }
+    </script>
+</body>
+</html>
